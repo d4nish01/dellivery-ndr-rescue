@@ -119,9 +119,11 @@ Unit tests for language, dates, slots, addresses and intents; contract tests for
 
 ## Decisions I would defend
 
-- **The playbook decides, the model only phrases.** Reason codes decide what may be offered. The model helps with wording when a key is set, and nothing else. That keeps the behaviour testable and lets the live link work with no model and no key.
-- **Zero runtime dependencies.** Node 22 runs TypeScript natively, `node:sqlite` covers local use, Postgres is reached over Neon's HTTP endpoint, and the UI is hand-written. Nothing to install, nothing to build, fast cold starts, and I can explain every line of it.
-- **The TMS is the source of truth.** Events are cached for speed, but no write is decided from the cache alone.
+The playbook decides and the model only phrases. Reason codes decide what may be offered. The model helps with wording when a key is set, and nothing else. That keeps the behaviour testable and lets the live link work with no model and no key.
+
+Zero runtime dependencies. Node 22 runs TypeScript natively, `node:sqlite` covers local use, Postgres is reached over Neon's HTTP endpoint, and the UI is hand-written. Nothing to install, nothing to build, fast cold starts, and I can explain every line of it.
+
+The TMS is the source of truth. Events are cached for speed, but no write is decided from the cache alone.
 
 ## Where it stops
 
