@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+      - name: Test suite (no network)
+        run: node --test tests/*.test.ts
+      - name: Apply schema
+        run: node scripts/migrate.ts
+        env:
+          SQLITE_PATH: .data/ci.db
+      - name: Boot the server and check health
+        run: |
+          SQLITE_PATH=.data/ci.db node src/server.ts &
+          sleep 2
+          curl -fsS http://localhost:3000/api/health | tee /dev/stderr | grep -q '"ok":true'
+          kill %1
