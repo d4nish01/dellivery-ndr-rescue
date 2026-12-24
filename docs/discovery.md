@@ -8,13 +8,13 @@ Forty people in a Gurugram office work a spreadsheet of failed cash-on-delivery 
 
 Four things came out of the call that a tidy process diagram would have hidden.
 
-**The webhook lies.** Karan was direct about this: the TMS emits NDR events over a webhook and drops some of them. Polling is the real feed. I treat the webhook as a hint and poll anyway.
+The webhook lies. Karan was direct about this: the TMS emits NDR events over a webhook and drops some of them. Polling is the real feed. I treat the webhook as a hint and poll anyway.
 
-**The write path is the dangerous part.** Last quarter a vendor retried a reschedule and the courier got the same shipment twice in his run. Karan's rule is simple: send an `Idempotency-Key` and the TMS dedupes, don't send one and it doesn't. Couriers are penalised for double bookings, so a wrong write is worse than a missed one. That single sentence decided how I built the client.
+The write path is the dangerous part. Last quarter a vendor retried a reschedule and the courier got the same shipment twice in his run. Karan's rule is simple: send an `Idempotency-Key` and the TMS dedupes, don't send one and it doesn't. Couriers are penalised for double bookings, so a wrong write is worse than a missed one. That single sentence decided how I built the client.
 
-**The desk is judged on money, not messages.** Ritu wants cost per rescued shipment on one screen, and above ₹10 she needs a story for finance. The pilot targets are RTO rate from 31% to under 24%, re-attempt success above 70%, and median resolution under two hours.
+The desk is judged on money, not messages. Ritu wants cost per rescued shipment on one screen, and above ₹10 she needs a story for finance. The pilot targets are RTO rate from 31% to under 24%, re-attempt success above 70%, and median resolution under two hours.
 
-**Nobody trusts a promise.** A desk agent once offered 10% off to save a return and the brand billed Dellivery for it. Refunds, discounts and free delivery are prohibitions, not preferences.
+Nobody trusts a promise. A desk agent once offered 10% off to save a return and the brand billed Dellivery for it. Refunds, discounts and free delivery are prohibitions, not preferences.
 
 ## What the customers are like
 
