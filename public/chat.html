@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Customer chat · Dellivery NDR Rescue</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">D</span><div>Dellivery<small>NDR rescue</small></div></div>
+  <nav>
+    <a href="/">Overview</a>
+    <a href="/ops.html">Ops console</a>
+    <a href="/chat.html" class="active">Customer chat</a>
+  </nav>
+  <div class="spacer"></div>
+  <span class="pill" id="lang-pill">language: auto</span>
+</header>
+
+<main class="chat-shell">
+  <div class="phone">
+    <div class="chat-head">
+      <div class="avatar" id="avatar">D</div>
+      <div>
+        <div class="who" id="who">Dellivery</div>
+        <div class="status" id="status">delivery help</div>
+      </div>
+      <div class="spacer"></div>
+      <button id="restart" style="background:rgba(255,255,255,0.16);border:0;color:white;font-size:12px">New chat</button>
+    </div>
+    <div id="banner"></div>
+    <div class="chat-body" id="thread"></div>
+    <div class="chat-foot">
+      <textarea id="text" placeholder="Type a message…" rows="1"></textarea>
+      <button id="send" aria-label="Send">➤</button>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script type="module" src="/chat.js"></script>
+</body>
+</html>

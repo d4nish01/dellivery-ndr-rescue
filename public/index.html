@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dellivery NDR Rescue</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">D</span>
+    <div>Dellivery NDR Rescue<small>Cash-on-delivery recovery agent</small></div>
+  </div>
+  <nav>
+    <a href="/" class="active">Overview</a>
+    <a href="/ops.html">Ops console</a>
+    <a href="/chat.html">Customer chat</a>
+  </nav>
+  <div class="spacer"></div>
+  <span class="pill" id="health"><span class="dot"></span> checking</span>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <span class="pill" style="margin-bottom:12px"><span class="dot"></span> Live on the Dellivery TMS sandbox</span>
+      <h1>Every failed COD delivery, rescued on chat in the customer's own language.</h1>
+      <p>An NDR event lands, the agent opens a WhatsApp-style conversation within seconds, fixes what can be fixed - a new slot, a corrected address, a prepaid link - and writes the outcome back to the courier system exactly once.</p>
+      <div class="cta">
+        <a href="/ops.html"><button class="primary">Open the ops console</button></a>
+        <a href="/chat.html"><button>Try a customer conversation</button></a>
+      </div>
+    </div>
+    <div class="hero-art" id="hero-art">
+      <div class="row"><span class="badge amber">NDR</span><span class="mono">DLV…</span><span class="muted">courier could not reach the customer</span></div>
+      <div class="row"><span class="badge blue">Agent</span><span>asks for a day and a slot, in Hinglish</span></div>
+      <div class="row"><span class="badge green">TMS</span><span>re-attempt booked once, idempotency key logged</span></div>
+      <div class="row"><span class="badge">Desk</span><span>sees everything, takes over in one click</span></div>
+    </div>
+  </section>
+
+  <section class="tiles" id="tiles">
+    <div class="tile"><div class="label">NDR events</div><div class="value" id="t-ndr">-</div><div class="hint">synced from the TMS feed</div></div>
+    <div class="tile good"><div class="label">Rescued</div><div class="value" id="t-rescued">-</div><div class="hint" id="t-rescued-hint">re-attempt, address fix or prepaid</div></div>
+    <div class="tile"><div class="label">Rescue rate</div><div class="value" id="t-rate">-</div><div class="hint" id="t-rate-hint">of customers contacted</div></div>
+    <div class="tile"><div class="label">Cost per rescue</div><div class="value" id="t-cost">-</div><div class="hint" id="t-cost-hint">finance asked for under ₹10</div></div>
+  </section>
+
+  <div class="split">
+    <section class="card">
+      <div class="card-head">
+        <h2>Open NDR events</h2>
+        <div class="spacer"></div>
+        <button id="sync">Sync from TMS</button>
+      </div>
+      <div id="ndr-list"><div class="empty">Loading the feed…</div></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>How a rescue runs</h2></div>
+      <div class="card-body">
+        <div class="steps" style="grid-template-columns:1fr">
+          <div class="step"><div class="n">1</div><h4>Event in</h4><p>Polled from the TMS feed and cached, because the webhook drops events.</p></div>
+          <div class="step"><div class="n">2</div><h4>Conversation</h4><p>Reason code picks the playbook, the customer's language picks the words.</p></div>
+          <div class="step"><div class="n">3</div><h4>Write-back</h4><p>One deterministic idempotency key per decision, reconciled if the response is lost.</p></div>
+          <div class="step"><div class="n">4</div><h4>Audit</h4><p>Every attempt, status and key is on the shipment timeline and in the console.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script type="module" src="/index.js"></script>
+</body>
+</html>

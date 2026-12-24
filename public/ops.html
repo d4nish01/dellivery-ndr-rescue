@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ops console · Dellivery NDR Rescue</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">D</span><div>Dellivery<small>NDR rescue desk</small></div></div>
+  <nav>
+    <a href="/">Overview</a>
+    <a href="/ops.html" class="active">Ops console</a>
+    <a href="/chat.html">Customer chat</a>
+  </nav>
+  <div class="spacer"></div>
+  <span class="pill" id="clock"></span>
+</header>
+
+<main class="page wide">
+  <h1>Ops console</h1>
+  <p class="sub">Every conversation, every write-back, one screen. Take over any conversation and the agent stops talking immediately.</p>
+
+  <section class="tiles">
+    <div class="tile"><div class="label">NDR events</div><div class="value" id="m-total">-</div><div class="hint">in the TMS feed</div></div>
+    <div class="tile"><div class="label">Contacted</div><div class="value" id="m-contacted">-</div><div class="hint">conversations opened</div></div>
+    <div class="tile good"><div class="label">Rescued</div><div class="value" id="m-rescued">-</div><div class="hint" id="m-rescued-hint">kept the parcel moving</div></div>
+    <div class="tile warn"><div class="label">Returns</div><div class="value" id="m-rto">-</div><div class="hint">marked RTO on request</div></div>
+    <div class="tile"><div class="label">Write-backs</div><div class="value" id="m-actions">-</div><div class="hint"><span id="m-reconciled">0</span> reconciled after a lost response</div></div>
+    <div class="tile"><div class="label">Cost / rescue</div><div class="value" id="m-cost">-</div><div class="hint" id="m-cost-hint">target under ₹10</div></div>
+  </section>
+
+  <div class="split">
+    <section class="card">
+      <div class="filters">
+        <select id="f-reason">
+          <option value="">All reasons</option>
+          <option value="CUSTOMER_NOT_REACHABLE">Customer not reachable</option>
+          <option value="ADDRESS_ISSUE">Address issue</option>
+          <option value="FUTURE_DELIVERY_REQUESTED">Future delivery</option>
+          <option value="CUSTOMER_REFUSED">Customer refused</option>
+          <option value="COD_NOT_READY">COD not ready</option>
+        </select>
+        <select id="f-status">
+          <option value="">All events</option>
+          <option value="contacted">Contacted</option>
+          <option value="untouched">Untouched</option>
+        </select>
+        <select id="f-city"><option value="">All cities</option></select>
+        <input type="search" id="f-q" placeholder="Search AWB or brand" />
+        <button id="f-sync">Sync TMS</button>
+      </div>
+      <div id="list"><div class="empty">Loading…</div></div>
+    </section>
+
+    <aside class="card drawer" id="drawer">
+      <div class="empty">Select a conversation to see the transcript, the write-backs and the courier timeline.</div>
+    </aside>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script type="module" src="/ops.js"></script>
+</body>
+</html>
