@@ -31,11 +31,16 @@ The code is in this repository, on `main`. 61 files, 67 tests passing, and CI gr
 
 All 300 sample conversations replayed against the live sandbox on 23-24 Dec: 300 of 300 matching gold, 0 constraint violations, 5.6 TMS calls per conversation, p50 1.9 s and p95 35 s. Three conversations failed on a first pass and were fixed and re-run: a Tamil and a Hindi apology that corrected only the pincode, and "Ek accha phone batao" read as delivery talk instead of small talk. Cost with the deterministic engine is Rs 0.00 because it makes no model calls; the cost with phrasing on is not measured, since no model key was available.
 
+## Live
+
+https://dellivery-ndr-rescue-eu6y.onrender.com, on Render's free instance with Postgres on Neon. Health, the ops console and a full conversation through the eval hook all answer on that URL, and the conversation ends with two write-backs (`ADDRESS_UPDATED` then `REATTEMPT_SCHEDULED`) visible on the courier timeline.
+
+Two things bit me on the way there, both Postgres-only: Neon's HTTP endpoint runs one statement per request, so the schema has to go statement by statement, and its raw-text mode hands numbers back as strings, where `"0"` is truthy and closed every conversation before it could reply.
+
 ## Left
 
-1. Deploy to Vercel with Neon behind it, set the environment variables, then run `scripts/smoke.ts` against the live URL.
-2. Record the walkthrough using `docs/walkthrough.md`.
-3. Optional: add `GEMINI_API_KEY`, re-run the eval with phrasing on, and put both numbers side by side in the README.
+1. Record the walkthrough using `docs/walkthrough.md`.
+2. Optional: add `GEMINI_API_KEY`, re-run the eval with phrasing on, and put both numbers side by side in the README.
 
 ## Why the stack is what it is
 
