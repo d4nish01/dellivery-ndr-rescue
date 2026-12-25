@@ -75,7 +75,13 @@ class NeonDb implements Db {
     await this.query(sql, params);
   }
   async exec(sql: string): Promise<void> {
-    await this.query(sql, []);
+    // Neon's HTTP endpoint runs one statement per request, so a schema file
+    // goes through statement by statement.
+    const statements = sql
+      .split(/;\s*(?:\r?\n|$)/)
+      .map((statement) => statement.trim())
+      .filter(Boolean);
+    for (const statement of statements) await this.query(statement, []);
   }
 }
 
