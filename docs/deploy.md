@@ -1,27 +1,21 @@
-# Deploy runbook (for the morning session)
+# Deploy runbook
 
-Everything below needs the account owner present. None of it has been done yet.
+The repo is up: https://github.com/d4nish01/dellivery-ndr-rescue. What is left is Vercel with Neon behind it.
 
-## What we need from him
+## Accounts
 
-1. **GitHub** - a session on his `d4nish01` account (or a token with `repo` scope) to create the repository and push.
-2. **Vercel** - sign-in with GitHub, free Hobby plan, no card.
-3. **Neon** - sign-in with GitHub, free plan, one Postgres project.
-4. **A TMS key** - `POST /v1/sandbox/tenants {"name":"dellivery"}` returns `api_key`. A fresh one for the deployment keeps grading data separate from eval runs.
-5. **`GEMINI_API_KEY`** - optional. Without it the deterministic engine answers; with it the agent also gets model-assisted phrasing. His vault has a "Gemini API key" entry; he pastes it into Vercel himself or approves a vault fill on the Vercel env page.
+- Vercel: sign in with GitHub, Hobby plan, no card.
+- Neon: sign in with GitHub, free plan, no card. One Postgres project.
+- A TMS key for the deployment: `POST /v1/sandbox/tenants {"name":"dellivery"}` returns one. A fresh key keeps grading data away from my eval runs.
+- Optional: `GEMINI_API_KEY` for model phrasing. Without it the deterministic engine answers and the console says so.
 
-## Repository
+## Why a serverless host fits
 
-- Name: `dellivery-ndr-rescue`
-- Description: "AI agent that rescues failed cash-on-delivery deliveries over a WhatsApp-style chat, with idempotent TMS write-back and an ops console."
-- Visibility: public (the brief requires it, created after the brief unlocked).
-- Default branch `main`, one clean initial commit, no secrets in history.
+The request handler is stateless: it opens no sockets, keeps no background loop, and reaches Postgres through Neon's HTTP SQL endpoint rather than a connection pool. Two things are stateful and both are fine here. The rate limiter keeps a token bucket in memory, so under several warm instances the effective rate can drift above the limit; the client already handles a 429 with `Retry-After`, so the failure mode is a slower reply, not a wrong write. The reminder job is a route rather than a timer, so it needs a scheduler, and the Hobby plan's scheduler only runs once a day (see below).
 
-## Vercel project
+## Environment variables
 
-- Framework preset: **Other**. No build command, no output directory.
-- Root directory: repository root. `vercel.json` routes everything to `api/index.ts`.
-- Environment variables (Production and Preview):
+Set these for Production and Preview:
 
 | Key | Value |
 | --- | --- |
@@ -32,13 +26,36 @@ Everything below needs the account owner present. None of it has been done yet.
 | `REMINDER_DELAY_MINUTES` | `45` |
 | `MAX_TURNS` | `12` |
 | `PII_SALT` | a random 32-character string |
-| `GEMINI_API_KEY` | his key, if he wants model phrasing |
-| `GEMINI_MODEL` | `gemini-2.5-flash` |
 | `TMS_RPM` | `25` |
+| `GEMINI_API_KEY` | optional, for phrasing |
+| `GEMINI_MODEL` | `gemini-2.5-flash` |
 
-## Before the repo goes public (checked 23 Dec, re-run before pushing)
+Do not set `SQLITE_PATH` on the host. It is the local fallback, and a serverless filesystem is read-only; without `DATABASE_URL` the app would try to open a SQLite file and fail.
 
-Run these from the repository root and paste the output into the deploy log:
+## Project settings
+
+- Framework preset: Other. No build command, no output directory, no install step beyond the empty dependency list.
+- Root directory: repository root.
+- Node.js version: 22.x. `package.json` pins it, and that matters because Vercel's default for a new project is a newer major.
+- `vercel.json` sends every path to `api/index.ts`, allows 120 seconds per request (the eval hook can wait out a `Retry-After`), and includes `public/**` in the function bundle so the function can serve the HTML and CSS.
+
+## Steps
+
+1. Neon: create the project, copy the pooled connection string.
+2. Vercel: import `d4nish01/dellivery-ndr-rescue`, paste the environment variables, deploy.
+3. Apply the schema from a machine with network access: `DATABASE_URL=... node scripts/migrate.ts`.
+4. Seed some events: `DATABASE_URL=... TMS_API_KEY=... node scripts/seed-demo.ts 6`.
+5. Smoke the live URL: `node scripts/smoke.ts https://<deployment> <tms_api_key>`, which must print 6/6.
+6. Open `/`, `/ops.html` and `/chat.html`. The health pill on the landing page should read "eval hooks on · deterministic engine" unless a model key is set.
+7. One conversation through the grading hook: `POST /api/eval/conversations` with `{"awb": "<awb>", "tms_api_key": "<key>"}`, then `POST /api/eval/conversations/{id}/messages` with `{"text": "kal dopahar mein aa jao"}`.
+
+## Reminders on the free plan
+
+Vercel's Hobby plan only allows cron jobs that run once a day, and an hourly expression fails the deployment outright. So the reminder route is either a daily cron (`0 3 * * *` pointing at `/api/cron/reminders`) or a manual `GET` during the walkthrough. Nothing in the conversation flow waits on it: a customer message is answered immediately, and the reminder only covers a customer who has gone quiet.
+
+## Before making it public
+
+Already run on 24 Dec, before the repo went up. Re-run them if anything changes:
 
 ```bash
 grep -rn "$TMS_API_KEY" . --exclude-dir=.git --exclude-dir=.data   # no hits
@@ -49,23 +66,12 @@ git ls-files | grep -iE "dellivery_pack|ndr_events|sample_conversations"  # noth
 git grep -nIE "Kavya|Sneha|Karthik Pillai|Arjun Mehta|Sunita|Ravi Kumar"   # nothing
 ```
 
-Results at the last check: no sandbox key in any tracked file or in any commit; no secret-shaped strings in history; only `.env.example` tracked, with empty values; no pilot-pack files, no shipment ids, no customer names from the pack; 60 tracked files, 272 KB of history.
+Results at the last check: no sandbox key in any tracked file or in any commit, no secret-shaped strings in history, only `.env.example` tracked and it has empty values, no pilot-pack files, no shipment ids and no customer names from the pack. 61 tracked files.
 
-The pilot pack is Dellivery's. It stays out of the repository: the eval script reads it from a path passed with `--sample`, and `tests/fixtures/eval-sample.jsonl` is a six-conversation synthetic fixture with invented brands and a served pincode, so the harness can run without their data. The sandbox key lives only in the deployment's environment variables.
-
-## Steps
-
-1. `git init`, commit, create the public repo, push `main`.
-2. Create the Neon project, copy the pooled connection string.
-3. Import the repo in Vercel, set the environment variables, deploy.
-4. Apply the schema: `DATABASE_URL=... node scripts/migrate.ts`.
-5. Warm the cache: `TMS_API_KEY=... node scripts/seed-demo.ts 6` (about 300 events).
-6. Smoke test the live URL: `node scripts/smoke.ts https://<deployment> <tms_api_key>` - it must print 6/6 checks passed.
-7. Open `/`, `/ops.html` and `/chat.html` on the live link and screenshot each.
-8. Optional: a Vercel cron for reminders, `0 * * * *` on `/api/cron/reminders`.
+The pilot pack is Dellivery's and stays out of the repository. The eval script reads it from a path passed with `--sample`, and `tests/fixtures/eval-sample.jsonl` is a six-conversation synthetic fixture with invented brands and a served pincode, so the harness runs without their data. The sandbox key lives only in the deployment's environment variables.
 
 ## After the deploy
 
-- Update the README with the live URL and the eval numbers.
-- Keep the grading sandbox key separate from the one used for eval runs.
-- Nothing is submitted on the AccioJob portal by us; that is his to do.
+- Put the live URL in the README where it says it will go.
+- Keep the grading key separate from the one used for eval runs.
+- Nothing is submitted on the AccioJob portal by me; that is his to do.
