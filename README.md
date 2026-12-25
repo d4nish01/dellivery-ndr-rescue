@@ -4,7 +4,7 @@ An agent that rescues failed cash-on-delivery deliveries over a WhatsApp-style c
 
 I built it for the AccioJob India AI Open, Round 2, Forward Deployed Engineer track.
 
-Live link: added once it is deployed. The ops console sits at `/ops.html` and the customer chat at `/chat.html`. Longer write-ups: [SOP](docs/SOP.md), [discovery note](docs/discovery.md), [architecture](ARCHITECTURE.md), [walkthrough](docs/walkthrough.md), [deploy runbook](docs/deploy.md).
+Live link: https://dellivery-ndr-rescue-eu6y.onrender.com. The ops console sits at `/ops.html` and the customer chat at `/chat.html`. Longer write-ups: [SOP](docs/SOP.md), [discovery note](docs/discovery.md), [architecture](ARCHITECTURE.md), [walkthrough](docs/walkthrough.md), [deploy runbook](docs/deploy.md).
 
 About 18% of cash-on-delivery shipments fail on the first attempt. Forty people in a Gurugram office work through those failures on a spreadsheet, calling customers one at a time. They reach roughly 35% of them, and by the time they do the courier has usually marked the parcel for return. Every parcel that comes back costs the brand ₹150-200 in two-way freight, and brands are leaving Dellivery over the return rate.
 
