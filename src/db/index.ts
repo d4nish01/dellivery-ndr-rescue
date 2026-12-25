@@ -55,7 +55,6 @@ class NeonDb implements Db {
       headers: {
         "Content-Type": "application/json",
         "Neon-Connection-String": this.connectionString,
-        "Neon-Raw-Text-Output": "true",
         "Neon-Array-Mode": "false",
       },
       body: JSON.stringify({ query: this.toPg(sql), params }),
