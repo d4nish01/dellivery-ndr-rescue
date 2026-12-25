@@ -5,7 +5,7 @@
   "type": "module",
   "description": "AI agent that rescues failed cash-on-delivery deliveries over a WhatsApp-style chat, with idempotent TMS write-back and an ops console.",
   "engines": {
-    "node": ">=22.6"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "node --env-file-if-exists=.env src/server.ts",
