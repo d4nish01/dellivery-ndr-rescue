@@ -73,8 +73,22 @@ export async function createConversation(
   return (await getConversation(db, id))!;
 }
 
+/**
+ * A driver can hand numbers back as text, and `"0"` is truthy, which once
+ * closed every conversation before it could reply. Coerce on the way in.
+ */
+function normalise(row: ConversationRow | undefined): ConversationRow | undefined {
+  if (!row) return row;
+  return {
+    ...row,
+    handed_off: Number(row.handed_off ?? 0),
+    customer_turns: Number(row.customer_turns ?? 0),
+    off_topic_count: Number(row.off_topic_count ?? 0),
+  };
+}
+
 export async function getConversation(db: Db, id: string): Promise<ConversationRow | undefined> {
-  return db.get<ConversationRow>("SELECT * FROM conversations WHERE id = ?", [id]);
+  return normalise(await db.get<ConversationRow>("SELECT * FROM conversations WHERE id = ?", [id]));
 }
 
 export async function getActiveConversationForAwb(db: Db, awb: string): Promise<ConversationRow | undefined> {
